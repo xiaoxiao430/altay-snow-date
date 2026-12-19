@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#18559C"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="description" content="给老婆的冬日邀请。西安出发，两座雪场、三天滑雪、三晚禾木，还有一场橘子落日。"><title>小狗出逃计划 · 一起去阿勒泰！</title>
-<link rel="preload" as="image" fetchpriority="high" href="assets/ski-us.webp"><link rel="icon" href="data:,">
+<link rel="preload" as="image" fetchpriority="high" href="assets/ski-us.webp?v=2"><link rel="icon" href="data:,">
 <style>@font-face{font-family:TripYa;src:local('Microsoft YaHei'),url(assets/regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:TripYa;src:local('Microsoft YaHei Bold'),url(assets/bold.woff2) format('woff2');font-weight:700 1000;font-display:swap}
 :root{--ink:#122f54;--orange:#ff631e;--gold:#ffdc36;--paper:#fffaf0;--blue:#104f9b;--pale:#e2f3ff;--border:#cbd6da}
@@ -94,6 +94,8 @@ h1 span{color:#fff}
 @media(min-aspect-ratio:31/20) and (min-width:1100px){.hero #scenes img:first-child{object-position:42% 32%!important}.tint{background:linear-gradient(180deg,#18233d55,transparent 20%,transparent 53%,#0b24598c 88%,#0a22499c),linear-gradient(48deg,#0e3976a8,transparent 53%)}}
 @media(max-width:670px){.hero #scenes img:first-child{object-position:81.4% 39%!important;height:min(77%,160vw)}}
 @media(min-width:671px) and (max-width:900px){.base{bottom:5.5%}.cover{padding-bottom:137px}}
+
+.hero:has(#scenes img:first-child.curr) #snow{-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 13%,transparent 37%,#000 49%);mask-image:linear-gradient(180deg,#000 0%,transparent 13%,transparent 37%,#000 49%)}
 </style></head><body>
 <svg style="position:absolute;display:block;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -198,7 +200,7 @@ h1 span{color:#fff}
 </main>
 <dialog id="pop"><button class="close" aria-label="关闭">×</button><div id="inside"></div></dialog>
 <audio id="song" preload="none" loop></audio>
-<script>const pics={"conrad-3":"assets/conrad-3.webp","he1-0":"assets/he1-0.webp","he1-1":"assets/he1-1.webp","he1-3":"assets/he1-3.webp","hk2-0":"assets/hk2-0.webp","hk2-1":"assets/hk2-1.webp","jiang-0":"assets/jiang-0.webp","jiang-4":"assets/jiang-4.webp","jike-10":"assets/jike-10.webp","jike-14":"assets/jike-14.webp","jike-17":"assets/jike-17.webp","jike-9":"assets/jike-9.webp","lift0-1":"assets/lift0-1.webp","lift0-4":"assets/lift0-4.webp","lift1-5":"assets/lift1-5.webp","lift2-3":"assets/lift2-3.webp","lift2-7":"assets/lift2-7.webp","river-5":"assets/river-5.webp","river-6":"assets/river-6.webp","ski-us":"assets/ski-us.webp","skiI-0":"assets/skiI-0.webp","skiJ-0":"assets/skiJ-0.webp","spaHotel-5":"assets/spaHotel-5.webp","sun-6":"assets/sun-6.webp","tai-4":"assets/tai-4.webp","vista0-2":"assets/vista0-2.webp","vista0-7":"assets/vista0-7.webp","vista0-8":"assets/vista0-8.webp","vista3-1":"assets/vista3-1.webp"},songSrc="assets/song.mp3";
+<script>const pics={"conrad-3":"assets/conrad-3.webp","he1-0":"assets/he1-0.webp","he1-1":"assets/he1-1.webp","he1-3":"assets/he1-3.webp","hk2-0":"assets/hk2-0.webp","hk2-1":"assets/hk2-1.webp","jiang-0":"assets/jiang-0.webp","jiang-4":"assets/jiang-4.webp","jike-10":"assets/jike-10.webp","jike-14":"assets/jike-14.webp","jike-17":"assets/jike-17.webp","jike-9":"assets/jike-9.webp","lift0-1":"assets/lift0-1.webp","lift0-4":"assets/lift0-4.webp","lift1-5":"assets/lift1-5.webp","lift2-3":"assets/lift2-3.webp","lift2-7":"assets/lift2-7.webp","river-5":"assets/river-5.webp","river-6":"assets/river-6.webp","ski-us":"assets/ski-us.webp?v=2","skiI-0":"assets/skiI-0.webp","skiJ-0":"assets/skiJ-0.webp","spaHotel-5":"assets/spaHotel-5.webp","sun-6":"assets/sun-6.webp","tai-4":"assets/tai-4.webp","vista0-2":"assets/vista0-2.webp","vista0-7":"assets/vista0-7.webp","vista0-8":"assets/vista0-8.webp","vista3-1":"assets/vista3-1.webp"},songSrc="assets/song.mp3";
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s)), icon=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>',im=(k,a,p='50% 50%')=>'<img data-img="'+k+'" alt="'+a+'" style="object-position:'+p+'">',pad=n=>String(n).padStart(2,'0'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lazyPics='IntersectionObserver' in window?new IntersectionObserver((entries,observer)=>{entries.forEach(e=>{if(e.isIntersecting){const el=e.target;el.src=pics[el.dataset.img];observer.unobserve(el)}})},{rootMargin:'120px 0px'}):null;
 function fill(root=document){root.querySelectorAll('img[data-img]').forEach(img=>{if(img.closest('#scenes'))return;img.decoding='async';if(!img.closest('dialog,#stage')&&lazyPics){lazyPics.observe(img);return}img.src=pics[img.dataset.img]});root.querySelectorAll('a[href^="http"]').forEach(a=>{a.target="_blank";a.rel="noreferrer noopener"})}
