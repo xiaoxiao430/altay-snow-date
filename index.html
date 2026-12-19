@@ -199,7 +199,7 @@ h1 span{color:#fff}
 <section class="final"><img class="lastbg" data-img="vista0-7" alt="禾木木屋亮着暖光的星夜"><div><svg class="lastdog"><use href="#dog"/></svg><h2>老婆，跟我去看雪吗？</h2><p>想和你在禾木的雪地上画颗心。<br>你踩左半边，我踩右半边，在最下面碰头。</p><button id="yes" class="btn"><svg><use href="#heart"/></svg>好呀，出发！</button></div></section>
 </main>
 <dialog id="pop"><button class="close" aria-label="关闭">×</button><div id="inside"></div></dialog>
-<audio id="song" preload="none" loop></audio>
+<audio id="song" autoplay loop preload="none" playsinline webkit-playsinline></audio>
 <script>const pics={"conrad-3":"assets/conrad-3.webp","he1-0":"assets/he1-0.webp","he1-1":"assets/he1-1.webp","he1-3":"assets/he1-3.webp","hk2-0":"assets/hk2-0.webp","hk2-1":"assets/hk2-1.webp","jiang-0":"assets/jiang-0.webp","jiang-4":"assets/jiang-4.webp","jike-10":"assets/jike-10.webp","jike-14":"assets/jike-14.webp","jike-17":"assets/jike-17.webp","jike-9":"assets/jike-9.webp","lift0-1":"assets/lift0-1.webp","lift0-4":"assets/lift0-4.webp","lift1-5":"assets/lift1-5.webp","lift2-3":"assets/lift2-3.webp","lift2-7":"assets/lift2-7.webp","river-5":"assets/river-5.webp","river-6":"assets/river-6.webp","ski-us":"assets/ski-us.webp?v=2","skiI-0":"assets/skiI-0.webp","skiJ-0":"assets/skiJ-0.webp","spaHotel-5":"assets/spaHotel-5.webp","sun-6":"assets/sun-6.webp","tai-4":"assets/tai-4.webp","vista0-2":"assets/vista0-2.webp","vista0-7":"assets/vista0-7.webp","vista0-8":"assets/vista0-8.webp","vista3-1":"assets/vista3-1.webp"},songSrc="assets/song.mp3";
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s)), icon=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>',im=(k,a,p='50% 50%')=>'<img data-img="'+k+'" alt="'+a+'" style="object-position:'+p+'">',pad=n=>String(n).padStart(2,'0'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lazyPics='IntersectionObserver' in window?new IntersectionObserver((entries,observer)=>{entries.forEach(e=>{if(e.isIntersecting){const el=e.target;el.src=pics[el.dataset.img];observer.unobserve(el)}})},{rootMargin:'120px 0px'}):null;
@@ -207,11 +207,54 @@ function fill(root=document){root.querySelectorAll('img[data-img]').forEach(img=
 const sources={"anm": "https://hotels.ctrip.com/hotels/117471638.html", "river": "https://hotels.ctrip.com/hotels/135321765.html", "tai": "https://hotels.ctrip.com/hotels/115828127.html", "jiang": "https://hotels.ctrip.com/hotels/125866516.html", "hk2": "https://sg.trip.com/moments/detail/burqin-1010-147835844?locale=zh-SG", "sun": "https://www.news.cn/photo/20250131/7e9c9e72e1dc4387a2646d14cd854e4f/c.html", "he1": "https://hk.trip.com/moments/detail/burqin-1010-158757600", "vista0": "https://ph.trip.com/moments/detail/burqin-1010-159904977", "vista3": "https://ae.trip.com/moments/detail/burqin-1010-158375372?locale=en-AE", "lift0": "https://hk.trip.com/moments/detail/altay-prefecture-427-138883011/", "lift1": "https://tw.trip.com/moments/detail/altay-city-2482-127078981/", "lift2": "https://hk.trip.com/moments/detail/altay-city-2482-138901736/", "skiI": "https://www.news.cn/photo/2023-12/20/c_1130037033_10.htm", "skiJ": "https://www.news.cn/photo/2023-12/20/c_1130037033_11.htm", "spaHotel": "https://hotels.ctrip.com/hotels/115861520.html", "conrad": "https://hotels.ctrip.com/hotels/132592456.html", "jike": "https://www.news.cn/photo/20261219/7e0ef9d20ccc41bfb2336b08bf639067/c.html"};
 const link=(u,t)=>'<a target="_blank" rel="noopener noreferrer" href="'+u+'">'+t+'</a>';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('altay27-v2-'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('altay27-v2-'+k,JSON.stringify(v))}catch{}};
-$('song').src=songSrc;const audio=$('song');audio.volume=.48;
-function sound(){let playing=!audio.paused;$('music').classList.toggle('playing',playing);$('music').setAttribute('aria-pressed',playing);$('music').setAttribute('aria-label',playing?'暂停音乐':'播放音乐');$('music').querySelector('span').textContent=playing?'正在播放':'播放音乐'}
-audio.onplay=audio.onpause=sound;
-function start(){audio.play().catch(()=>{sound();$('music').querySelector('span').textContent='重试播放'})}
-$('music').onclick=()=>audio.paused?start():audio.pause();
+const audio=$('song'), music=$('music');
+let firstSound=true, touchOrigin=null, playRequest=0;
+function sound(label){
+ const on=!audio.paused;
+ music.classList.toggle('playing',on);
+ music.setAttribute('aria-pressed',String(on));
+ music.setAttribute('aria-label',on?'暂停音乐':'播放音乐');
+ music.title=on?'暂停音乐':(firstSound?'轻点页面任意位置播放音乐':'播放音乐');
+ music.querySelector('span').textContent=on?'正在播放':(label||'播放音乐')
+}
+function finishUnlock(){
+ firstSound=false; audio.autoplay=false; touchOrigin=null;
+ document.removeEventListener('WeixinJSBridgeReady',retryAuto);
+ document.removeEventListener('touchstart',markTouch,true);
+ document.removeEventListener('touchend',unlock,true);
+ document.removeEventListener('click',unlock,true)
+}
+function start(){
+ const request=++playRequest;
+ function rejected(err){
+  if(request!==playRequest||!audio.paused||err?.name==='AbortError')return;
+  audio.autoplay=false;
+  sound(firstSound&&err?.name==='NotAllowedError'?'轻触开声':'重试播放')
+ }
+ try{const played=audio.play();if(played&&played.catch)played.catch(rejected)}catch(err){rejected(err)}
+}
+function retryAuto(){if(firstSound&&audio.paused&&!$('pop').open)start()}
+function markTouch(e){touchOrigin=e.touches.length===1?e.touches[0]:null}
+function unlock(e){
+ if(!firstSound||!audio.paused||e.target.closest('#music,#preview,.movie'))return;
+ if(e.type==='touchend'){
+  const t=e.changedTouches[0],from=touchOrigin;touchOrigin=null;
+  if(!from||!t||e.touches.length||Math.hypot(t.clientX-from.clientX,t.clientY-from.clientY)>12)return
+ }
+ start()
+}
+audio.addEventListener('playing',()=>{if(!audio.paused){finishUnlock();sound()}});
+audio.addEventListener('play',()=>sound());
+audio.addEventListener('pause',()=>sound());
+audio.addEventListener('error',()=>sound('重试播放'));
+music.onclick=()=>{if(audio.paused){start()}else{playRequest++;finishUnlock();audio.pause();sound()}};
+document.addEventListener('WeixinJSBridgeReady',retryAuto);
+document.addEventListener('touchstart',markTouch,{capture:true,passive:true});
+document.addEventListener('touchend',unlock,{capture:true,passive:true});
+document.addEventListener('click',unlock,true);
+try{audio.volume=.48}catch{}
+audio.src=songSrc;
+start();
 $('menu').onclick=()=>{$('menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))};
 function shut(){$('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false')}
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))shut()});
@@ -334,7 +377,7 @@ function renderReel(){
 }
 function seek(i){cancelAnimationFrame(raf);i=Math.max(0,Math.min(reel.length-1,i));audio.currentTime=clock=reel[i][0];origin=performance.now();done=paused=false;$('hold').textContent='暂停';if(!muted)audio.play().catch(()=>{muted=true;origin=performance.now()});cue(i);raf=requestAnimationFrame(renderReel)}
 $('preview').onclick=()=>{
- live=!audio.paused;muted=false;openModal('movie','<div class="track">'+reel.map((r,i)=>'<button style="flex:'+((reel[i+1]?.[0]||32)-r[0])+'" aria-label="片段'+(i+1)+'"><i></i></button>').join('')+'</div><div class="slidepic" id="screen"></div><div class="moviefooter"><button id="hold">暂停</button><span id="count"></span><button id="see">去看行程 ↓</button></div>');
+ live=firstSound||!audio.paused;muted=false;openModal('movie','<div class="track">'+reel.map((r,i)=>'<button style="flex:'+((reel[i+1]?.[0]||32)-r[0])+'" aria-label="片段'+(i+1)+'"><i></i></button>').join('')+'</div><div class="slidepic" id="screen"></div><div class="moviefooter"><button id="hold">暂停</button><span id="count"></span><button id="see">去看行程 ↓</button></div>');
  all('.track button').forEach((b,j)=>b.onclick=()=>seek(j));$('hold').onclick=()=>{if(done)return seek(0);paused=!paused;if(paused){clock+=(performance.now()-origin)/1000;audio.pause()}else{origin=performance.now();if(!muted)start()}$('hold').textContent=paused?'继续':'暂停'};
  $('see').onclick=()=>{live=true;pop.close();$('days').scrollIntoView()};seek(0)
 };
